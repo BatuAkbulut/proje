@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürünlerim</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 50px;
+            padding: 10px 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .search-container:focus-within {
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .search-icon {
+            color: #667eea;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        #searchInput {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 18px;
+            padding: 10px;
+            color: #333;
+        }
+
+        #searchInput::placeholder {
+            color: #999;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .no-results.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Ürünlerim</h1>
+        
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Ürün ara... (örn: telefon, laptop, kulaklık)"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+        <div class="no-results" id="noResults">
+            <p>😕 Aradığınız ürün bulunamadı</p>
+        </div>
+    </div>
+
+    <script>
+        // Örnek ürün veritabanı - Burayı kendi ürünlerinle değiştirebilirsin
+        const products = [
+            { id: 1, name: "iPhone 15 Pro", description: "En yeni Apple telefon", price: "45.999₺", emoji: "📱" },
+            { id: 2, name: "Samsung Galaxy S24", description: "Yüksek performanslı Android telefon", price: "39.999₺", emoji: "📱" },
+            { id: 3, name: "MacBook Pro 16\"", description: "Profesyonel dizüstü bilgisayar", price: "89.999₺", emoji: "💻" },
+            { id: 4, name: "Dell XPS 15", description: "İş ve oyun için güçlü laptop", price: "52.999₺", emoji: "💻" },
+            { id: 5, name: "AirPods Pro", description: "Gürültü önleyici kulaklık", price: "8.999₺", emoji: "🎧" },
+            { id: 6, name: "Sony WH-1000XM5", description: "Premium kablosuz kulaklık", price: "12.999₺", emoji: "🎧" },
+            { id: 7, name: "iPad Air", description: "Çok yönlü tablet", price: "24.999₺", emoji: "📱" },
+            { id: 8, name: "Apple Watch Series 9", description: "Akıllı saat", price: "15.999₺", emoji: "⌚" },
+            { id: 9, name: "PlayStation 5", description: "Yeni nesil oyun konsolu", price: "21.999₺", emoji: "🎮" },
+            { id: 10, name: "Canon EOS R6", description: "Profesyonel fotoğraf makinesi", price: "67.999₺", emoji: "📷" },
+            { id: 11, name: "LG OLED TV 55\"", description: "4K Ultra HD akıllı televizyon", price: "42.999₺", emoji: "📺" },
+            { id: 12, name: "Dyson V15", description: "Kablosuz süpürge", price: "18.999₺", emoji: "🧹" }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const productsGrid = document.getElementById('productsGrid');
+        const noResults = document.getElementById('noResults');
+
+        // Ürünleri göster
+        function displayProducts(productsToShow) {
+            productsGrid.innerHTML = '';
+            
+            if (productsToShow.length === 0) {
+                noResults.classList.add('show');
+                return;
+            }
+            
+            noResults.classList.remove('show');
+            
+            productsToShow.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-description">${product.description}</div>
+                    <div class="product-price">${product.price}</div>
+                `;
+                productsGrid.appendChild(productCard);
+            });
+        }
+
+        // Arama fonksiyonu
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                displayProducts(products);
+                return;
+            }
+            
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.description.toLowerCase().includes(searchTerm)
+            );
+            
+            displayProducts(filteredProducts);
+        });
+
+        // Sayfa yüklendiğinde tüm ürünleri göster
+        displayProducts(products);
+    </script>
+</body>
+</html>
